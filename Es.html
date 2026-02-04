@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Escolar - Amatongas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        /* LOGIN */
+        #login {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f0f4f8;
+        }
+
+        .login-box {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            width: 300px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-box h2 {
+            margin-bottom: 10px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+        }
+
+        /* HEADER */
+        header {
+            background: #0a3d91;
+            color: yellow;
+            text-align: center;
+            padding: 15px;
+        }
+
+        header img {
+            width: 80px;
+        }
+
+        /* CONTEÚDO */
+        .container {
+            padding: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        input,
+        select {
+            padding: 5px;
+            margin: 3px;
+        }
+
+        button {
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 11px;
+        }
+
+        th,
+        td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        @media print {
+            button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+    <div id="login">
+        <div class="login-box">
+            <h2>Bem-vindo</h2>
+            <p>Sistema Escolar<br>Escola Secundária de Amatongas</p>
+            <input type="password" id="senha" placeholder="Senha de acesso">
+            <button onclick="login()">Entrar</button>
+        </div>
+    </div>
+
+    <!-- SISTEMA -->
+    <div id="sistema" class="hidden">
+
+        <header>
+            <img src="mocambique.png"><br>
+            República de Moçambique<br>
+            Governo do Distrito de Manica<br>
+            Serviço Distrital da Educação Juventude e Tecnologia de Gondola<br>
+            <strong>ESCOLA SECUNDÁRIA GERAL DE AMATONGAS</strong><br>
+            Sistema Escolar
+        </header>
+
+        <div class="container">
+
+            <h3>📌 Identificação da Turma</h3>
+            <input placeholder="Nome da Escola">
+            <input placeholder="Classe">
+            <input placeholder="Turma">
+            <input placeholder="Ano">
+            <input placeholder="Professor(a)">
+
+            <h3>👨‍🎓 Cadastro de Alunos</h3>
+            <input id="nomeAluno" placeholder="Nome do Aluno">
+            <button onclick="addAluno()">Adicionar</button>
+
+            <h3>📊 Pauta</h3>
+
+            <table id="tabela">
+                <thead>
+                    <tr>
+                        <th>Nº</th>
+                        <th>Nome</th>
+                        <th>Português</th>
+                        <th>Matemática</th>
+                        <th>Física</th>
+                        <th>Química</th>
+                        <th>Biologia</th>
+                        <th>História</th>
+                        <th>Geografia</th>
+                        <th>Inglês</th>
+                        <th>TIC´s</th>
+                        <th>Média</th>
+                        <th>Resultado</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <br>
+            <button onclick="exportarExcel()">📥 Exportar Excel</button>
+            <button onclick="window.print()">🖨 PDF</button>
+
+            <h3>✍ Assinaturas</h3>
+            <table>
+                <tr>
+                    <td height="60">Professor</td>
+                    <td>Director</td>
+                    <td>Chefe de Secretaria</td>
+                </tr>
+            </table>
+
+        </div>
+    </div>
+
+    <script>
+        const senhaSistema = "843753174";
+        let alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+
+        function login() {
+            if (document.getElementById("senha").value === senhaSistema) {
+                document.getElementById("login").classList.add("hidden");
+                document.getElementById("sistema").classList.remove("hidden");
+            } else alert("Senha incorreta");
+        }
+
+        function addAluno() {
+            const nome = document.getElementById("nomeAluno").value;
+            if (!nome) return;
+            alunos.push({ nome, notas: [0, 0, 0, 0, 0, 0, 0, 0, 0] });
+            salvar();
+            render();
+            document.getElementById("nomeAluno").value = "";
+        }
+
+        function salvar() {
+            localStorage.setItem("alunos", JSON.stringify(alunos));
+        }
+
+        function render() {
+            const tb = document.querySelector("#tabela tbody");
+            tb.innerHTML = "";
+            alunos.forEach((a, i) => {
+                let soma = a.notas.reduce((x, y) => x + y, 0);
+                let media = (soma / a.notas.length).toFixed(1);
+                let res = media >= 10 ? "Aprovado" : "Reprovado";
+                tb.innerHTML += `
+        <tr>
+        <td>${i + 1}</td>
+        <td>${a.nome}</td>
+        ${a.notas.map((n, j) => `<td><input type="number" value="${n}" onchange="upd(${i},${j},this.value)"></td>`).join("")}
+        <td>${media}</td>
+        <td>${res}</td>
+        <td><button onclick="del(${i})">❌</button></td>
+        </tr>`;
+            });
+        }
+
+        function upd(i, j, v) {
+            alunos[i].notas[j] = Number(v);
+            salvar();
+            render();
+        }
+
+        function del(i) {
+            alunos.splice(i, 1);
+            salvar();
+            render();
+        }
+
+        function exportarExcel() {
+            let csv = "Nº,Nome,Media,Resultado\n";
+            alunos.forEach((a, i) => {
+                let m = (a.notas.reduce((x, y) => x + y, 0) / a.notas.length).toFixed(1);
+                csv += `${i + 1},${a.nome},${m},${m >= 10 ? "Aprovado" : "Reprovado"}\n`;
+            });
+            let blob = new Blob([csv]);
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "pauta.csv";
+            a.click();
+        }
+
+        render();
+    </script>
+
+</body>
+
+</html>
